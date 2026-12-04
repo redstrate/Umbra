@@ -150,10 +150,6 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
     }
 
 #if defined(Q_OS_LINUX)
-    env.insert(QStringLiteral("WINEESYNC"), QString::number(1));
-    env.insert(QStringLiteral("WINEFSYNC"), QString::number(1));
-    env.insert(QStringLiteral("WINEFSYNC_FUTEX2"), QString::number(1));
-
     const QString logDir = profile.logDirectory().absolutePath();
     Utility::createPathIfNeeded(logDir);
 
@@ -181,7 +177,6 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
     }
 
     arguments.append({QStringLiteral("taskset"), QStringLiteral("-a"), QStringLiteral("-c"), QStringLiteral("0-4")});
-
     arguments.push_back(profile.winePath());
 #endif
     arguments.append(args);
