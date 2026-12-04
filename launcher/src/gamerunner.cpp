@@ -148,14 +148,17 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
         }
     }
 
-    env.insert(QStringLiteral("WINEESYNC"), QString::number(1));
-    env.insert(QStringLiteral("WINEFSYNC"), QString::number(1));
-    env.insert(QStringLiteral("WINEFSYNC_FUTEX2"), QString::number(1));
-
     const QString logDir = profile.logDirectory().absolutePath();
     Utility::createPathIfNeeded(logDir);
 
     env.insert(QStringLiteral("DXVK_LOG_PATH"), logDir);
+    env.insert(QStringLiteral("WINEPREFIX"), profile.account()->config()->winePrefixPath());
+    env.insert(QStringLiteral("WINEDLLOVERRIDES"), QStringLiteral("d3d8,d3d9,d3d11,dxgi=n,b"));
+
+    // The game nor its tools like anything more than 4 cores.
+    // I based this off the recommended system requirements of an Intel i7, which in 2010 would've had 4 cores.
+    env.insert(QStringLiteral("WINE_CPU_TOPOLOGY"), QStringLiteral("4:0,1,2,3"));
+
     // pass custom environment variables
     const auto list = m_launcher.config()->environmentVariables().split(QLatin1Char(';'));
     for (const auto &var : list) {
@@ -165,18 +168,7 @@ void GameRunner::launchExecutable(const Profile &profile, QProcess *process, con
         }
     }
 
-    env.insert(QStringLiteral("WINEPREFIX"), profile.account()->config()->winePrefixPath());
-
-    if (profile.config()->wineType() == Profile::WineType::BuiltIn) {
-        env.insert(QStringLiteral("WINEDLLOVERRIDES"), QStringLiteral("msquic=,mscoree=n,b;d3d9,d3d11,d3d10core,dxgi=n,b"));
-
-        // The game nor its tools like anything more than 4 cores.
-        // I based this off the recommended system requirements of an Intel i7, which in 2010 would've had 4 cores.
-        env.insert(QStringLiteral("WINE_CPU_TOPOLOGY"), QStringLiteral("4:0,1,2,3"));
-    }
-
     arguments.append({QStringLiteral("taskset"), QStringLiteral("-a"), QStringLiteral("-c"), QStringLiteral("0-4")});
-
     arguments.push_back(profile.winePath());
 #endif
     arguments.append(args);
