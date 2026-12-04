@@ -84,12 +84,8 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
 
     QFutureSynchronizer<void> synchronizer;
 
-    int patchIndex = 0;
-
     for (int i = 0; i < patchList.num_entries; i++) {
         const auto &patch = patchList.entries[i];
-
-        const int ourIndex = patchIndex++;
 
         const QString filename = QStringLiteral("%1.patch").arg(QLatin1String(patch.version));
         const QString tempFilename = QStringLiteral("%1.patch~").arg(QLatin1String(patch.version)); // tilde afterward to hide it easily
@@ -102,16 +98,16 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
         const QString tempPatchPath = repositoryDir.absoluteFilePath(tempFilename);
 
         QStringList convertedHashes;
-        for (uint64_t i = 0; i < patch.hash_count; i++) {
-            convertedHashes.push_back(QLatin1String(patch.hashes[i]));
+        for (uint64_t j = 0; j < patch.hash_count; j++) {
+            convertedHashes.push_back(QLatin1String(patch.hashes[j]));
         }
 
         const QueuedPatch queuedPatch{.name = QLatin1String(patch.version),
                                       .version = QLatin1String(patch.version),
                                       .path = patchPath,
                                       .hashes = convertedHashes,
-                                      .hashBlockSize = static_cast<long>(patch.hash_block_size),
-                                      .length = static_cast<long>(patch.length),
+                                      .hashBlockSize = patch.hash_block_size,
+                                      .length = patch.length,
                                       .isBoot = m_isBoot};
 
         qDebug(UMBRA_PATCHER) << "Adding a queued patch:";
@@ -122,7 +118,7 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
         qDebug(UMBRA_PATCHER) << "- Hash Block Size:" << patch.hash_block_size;
         qDebug(UMBRA_PATCHER) << "- Length:" << patch.length;
 
-        m_patchQueue[ourIndex] = queuedPatch;
+        m_patchQueue[i] = queuedPatch;
 
         if (!QFile::exists(patchPath)) {
             // make sure to remove any previous attempts
@@ -136,9 +132,9 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
 
             auto patchReply = m_launcher.mgr()->get(patchRequest);
 
-            connect(patchReply, &QNetworkReply::downloadProgress, this, [this, ourIndex](const int received, const int total) {
+            connect(patchReply, &QNetworkReply::downloadProgress, this, [this, i](const int received, const int total) {
                 Q_UNUSED(total)
-                updateDownloadProgress(ourIndex, received);
+                updateDownloadProgress(i, received);
             });
 
             connect(patchReply, &QNetworkReply::readyRead, this, [tempPatchPath, patchReply] {
@@ -146,26 +142,26 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
                 QFile file(tempPatchPath);
                 if (file.open(QIODevice::WriteOnly | QIODevice::Append)) {
                     file.write(patchReply->readAll());
-                    file.close();
                 } else {
                     qCWarning(UMBRA_PATCHER) << "Failed to open" << file.fileName() << "for writing:" << file.errorString();
                 }
             });
 
-            synchronizer.addFuture(QtFuture::connect(patchReply, &QNetworkReply::finished).then([this, ourIndex, patchPath, tempPatchPath] {
+            synchronizer.addFuture(QtFuture::connect(patchReply, &QNetworkReply::finished).then([this, i, patchPath, tempPatchPath] {
                 qDebug(UMBRA_PATCHER) << "Downloaded to" << patchPath;
 
                 QDir().rename(tempPatchPath, patchPath);
 
-                QMutexLocker locker(&m_finishedPatchesMutex);
+                QMutexLocker locker(&m_patchesMutex);
                 m_finishedPatches++;
-                m_patchQueue[ourIndex].downloaded = true;
+                m_patchQueue[i].downloaded = true;
 
                 updateMessage();
             }));
         } else {
-            m_patchQueue[ourIndex].downloaded = true;
+            QMutexLocker locker(&m_patchesMutex);
             m_finishedPatches++;
+            m_patchQueue[i].downloaded = true;
             qDebug(UMBRA_PATCHER) << "Found existing patch: " << patch.version;
         }
     }
@@ -188,11 +184,11 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
     co_return true;
 }
 
-void Patcher::processPatch(const QueuedPatch &patch)
+void Patcher::processPatch(const QueuedPatch &patch) const
 {
     // Perform hash checking
     if (!patch.hashes.isEmpty()) {
-        auto f = QFile(patch.path);
+        QFile f(patch.path);
         if (!f.open(QIODevice::ReadOnly)) {
             qCWarning(UMBRA_PATCHER) << "Failed to open" << f.fileName() << "for reading:" << f.errorString();
             Q_EMIT m_launcher.miscError(i18n("Patch %1 could not be read. Please check the log for more details.", patch.name));
@@ -202,7 +198,7 @@ void Patcher::processPatch(const QueuedPatch &patch)
         qDebug(UMBRA_PATCHER) << "Installing" << patch.path;
 
         if (patch.length != f.size()) {
-            qCritical(UMBRA_PATCHER) << patch.path << "has the wrong size.";
+            qCritical(UMBRA_PATCHER) << patch.path << "has the wrong size. Expecting" << patch.length << "and got" << f.size();
             Q_EMIT m_launcher.miscError(i18n("Patch %1 is the wrong size. The downloaded patch has been discarded, please log in again.", patch.name));
             if (!f.remove()) {
                 qCritical(UMBRA_PATCHER) << "Invalid patch" << patch.path << "could not be removed:" << f.errorString() << "it needs to be dealt with manually";
@@ -278,7 +274,7 @@ QString Patcher::getBaseString() const
 
 void Patcher::updateDownloadProgress(const int index, const int received)
 {
-    QMutexLocker locker(&m_finishedPatchesMutex);
+    QMutexLocker locker(&m_patchesMutex);
 
     m_patchQueue[index].bytesDownloaded = received;
 
@@ -290,7 +286,7 @@ void Patcher::updateMessage()
     // Find first not-downloaded patch
     for (const auto &patch : m_patchQueue) {
         if (!patch.downloaded) {
-            const float progress = (static_cast<float>(patch.bytesDownloaded) / static_cast<float>(patch.length)) * 100.0f;
+            const float progress = static_cast<float>(patch.bytesDownloaded) / static_cast<float>(patch.length) * 100.0f;
             const QString progressStr = QStringLiteral("%1").arg(progress, 1, 'f', 1, QLatin1Char('0'));
 
             Q_EMIT m_launcher.stageChanged(i18n("Downloading %1 [%2/%3]", patch.getVersion(), m_finishedPatches, m_remainingPatches),
