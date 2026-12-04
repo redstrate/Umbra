@@ -194,7 +194,7 @@ void Patcher::processPatch(const QueuedPatch &patch)
     if (!patch.hashes.isEmpty()) {
         auto f = QFile(patch.path);
         if (!f.open(QIODevice::ReadOnly)) {
-            qCWarning(UMBRA_PATCHER()) << "Failed to open" << f.fileName() << "for reading:" << f.errorString();
+            qCWarning(UMBRA_PATCHER) << "Failed to open" << f.fileName() << "for reading:" << f.errorString();
         }
 
         qDebug(UMBRA_PATCHER) << "Installing" << patch.path;
