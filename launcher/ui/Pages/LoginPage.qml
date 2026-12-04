@@ -91,6 +91,10 @@ QQC2.Control {
 
         spacing: Kirigami.Units.largeSpacing
 
+        Item {
+            Layout.fillHeight: true
+        }
+
         FormCard.FormCard {
             maximumWidth: Kirigami.Units.gridUnit * 25
             visible: LauncherCore.profileManager.rowCount() > 1
@@ -218,6 +222,10 @@ QQC2.Control {
                     LauncherCore.login(LauncherCore.currentProfile, usernameField.text, passwordField.text);
                 }
             }
+        }
+
+        Item {
+            Layout.fillHeight: true
         }
     }
 }
