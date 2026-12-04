@@ -32,8 +32,8 @@ private:
     struct QueuedPatch {
         QString name, version, path;
         QStringList hashes;
-        long hashBlockSize;
-        long length;
+        int64_t hashBlockSize;
+        int64_t length;
         bool isBoot;
 
         long bytesDownloaded = 0;
@@ -48,7 +48,7 @@ private:
         }
     };
 
-    void processPatch(const QueuedPatch &patch);
+    void processPatch(const QueuedPatch &patch) const;
 
     QList<QueuedPatch> m_patchQueue;
 
@@ -61,7 +61,7 @@ private:
 
     LauncherCore &m_launcher;
 
-    QMutex m_finishedPatchesMutex;
+    QMutex m_patchesMutex;
     int m_finishedPatches = 0;
     bool m_isBoot;
 
