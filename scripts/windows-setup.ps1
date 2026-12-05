@@ -130,12 +130,6 @@ Configure "qtkeychain" "-DBUILD_TESTING=OFF -DBUILD_WITH_QT6=ON"
 cmake --build "$BuildDir-qtkeychain" --config Debug --target install --parallel $NumCores
 CheckCompileResult "qtkeychain"
 
-# Build unshield
-Clone "unshield" "https://github.com/twogood/unshield.git"
-Configure "unshield" "-DBUILD_TESTING=OFF"
-cmake --build "$BuildDir-unshield" --config Debug --target install --parallel $NumCores
-CheckCompileResult "unshield"
-
 # Build breeze icons
 Clone "breeze-icons" "https://invent.kde.org/frameworks/breeze-icons.git"
 Configure "breeze-icons" "-DICONS_LIBRARY=ON -DSKIP_INSTALL_ICONS=ON"
