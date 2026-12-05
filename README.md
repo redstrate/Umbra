@@ -1,8 +1,6 @@
 # Umbra
 
-Unofficial FFXIV launcher for 1.x clients.
-
-**NOTE:** This application is still in the early stages of development, and the game may be unreliable to launch.
+Unofficial FFXIV launcher for 1.23b clients to connect to the [Kodama](https://codeberg.org/redstrate/Kodama) server emulator.
 
 ![Main Screenshot](https://xiv.zone/software/umbra/main-screenshot.png)
 
