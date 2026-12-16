@@ -7,6 +7,8 @@ sdk-extensions:
 command: umbra
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CMAKE_BUILD_TYPE: RelWithDebInfo
 cleanup:
   # dev files
   - /share/cmake
@@ -45,17 +47,16 @@ modules:
     cleanup:
       - /bin
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
-      - -DCMAKE_INSTALL_LIBDIR=/app/lib
-      - -DLIB_INSTALL_DIR=/app/lib
       - -DBUILD_TRANSLATIONS=NO
-      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     sources:
       - type: archive
         url: https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.18.0.tar.gz
         sha256: 837af59f2b950760a73eff81ccae817f7d3051183b447438dc610bb984a41691
   - name: corrosion
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DCORROSION_BUILD_TESTS=OFF
     build-options:
@@ -93,9 +94,9 @@ modules:
         sha256: 17449ed21602377971289eb2984750699825ac1bac3bbfa2426b2bba0f355692
   - name: umbra
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DBUILD_TESTING=OFF
-      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     build-options:
       build-args:
         - --share=network # TODO: port to generated sources
