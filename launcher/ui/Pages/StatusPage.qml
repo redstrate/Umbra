@@ -11,8 +11,6 @@ import zone.xiv.umbra
 Kirigami.Page {
     id: root
 
-    property var gameInstaller
-
     title: i18n("Logging in...")
 
     onBackRequested: (event) => {
