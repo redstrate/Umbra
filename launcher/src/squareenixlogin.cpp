@@ -40,6 +40,7 @@ QCoro::Task<std::optional<LoginAuth>> SquareEnixLogin::login(LoginInformation *i
 {
     Q_ASSERT(info != nullptr);
     m_info = info;
+    m_lastRunHasPatched = true;
 
     if (info->profile->account()->config()->bootPatchServer().isEmpty()) {
         qWarning(UMBRA_LOG) << "No server is setup for this account!";
@@ -311,9 +312,9 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
             m_auth.SID = patchUniqueId;
 
             co_return true;
-        } else {
-            Q_EMIT m_launcher.loginError(i18n("Fatal error, request was successful but X-Patch-Unique-Id was not recieved."));
         }
+        Q_EMIT m_launcher.loginError(i18n("Fatal error, request was successful but X-Patch-Unique-Id was not received!"));
+        qWarning(UMBRA_LOG) << "Request was successful but X-Patch-Unique-Id was not received!";
     } else {
         if (reply->error() == QNetworkReply::SslHandshakeFailedError) {
             Q_EMIT m_launcher.loginError(
