@@ -25,6 +25,12 @@
     <url type="vcs-browser">https://github.com/redstrate/umbra</url>
     <launchable type="desktop-id">zone.xiv.umbra.desktop</launchable>
     <releases>
+        <release version="0.3.4" date="2026-12-18">
+            <url>https://xiv.zone/software/umbra/changelog/0.3.4/</url>
+            <description>
+                <p>Minor bugfix release that fixes various issues seen while downloading large set of patches.</p>
+            </description>
+        </release>
         <release version="0.3.3" date="2026-12-05">
             <url>https://xiv.zone/software/umbra/changelog/0.3.3/</url>
             <description>
