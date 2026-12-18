@@ -127,7 +127,8 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
             }
 
             auto patchRequest = QNetworkRequest(QUrl(QLatin1String(patch.url)));
-            patchRequest.setTransferTimeout();
+            patchRequest.setTransferTimeout(
+                0); // We don't have a timeout set because these are large files, usually parallelized a ton (espcially for new installations)
             Utility::printRequest(QStringLiteral("GET"), patchRequest);
 
             auto patchReply = m_launcher.mgr()->get(patchRequest);
