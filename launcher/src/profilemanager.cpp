@@ -95,7 +95,7 @@ void ProfileManager::load()
     for (const auto &id : config->groupList()) {
         if (id.startsWith("profile-"_L1)) {
             const QString uuid = QString(id).remove("profile-"_L1);
-            qInfo(UMBRA_LOG) << "Loading profile" << uuid;
+            qDebug(UMBRA_LOG) << "Loading profile" << uuid;
             const auto profile = new Profile(uuid, this);
             insertProfile(profile);
         }
