@@ -94,6 +94,7 @@ QCoro::Task<bool> SquareEnixLogin::checkBootUpdates()
 
     if (reply->error() == QNetworkReply::NoError) {
         const QString patchList = QString::fromUtf8(reply->readAll());
+        reply->deleteLater();
         if (!patchList.isEmpty()) {
             qDebug(UMBRA_LOG) << "Boot patch list:" << patchList;
 
@@ -130,6 +131,7 @@ QCoro::Task<bool> SquareEnixLogin::checkBootUpdates()
     } else {
         qWarning(UMBRA_LOG) << "Unknown error when verifying boot files:" << reply->errorString();
         Q_EMIT m_launcher.loginError(i18n("Unknown error when verifying boot files.\n\n%1", reply->errorString()));
+        reply->deleteLater();
         co_return false;
     }
 
@@ -166,6 +168,7 @@ QCoro::Task<std::optional<SquareEnixLogin::StoredInfo>> SquareEnixLogin::getStor
     m_username = m_info->username;
 
     const QString str = QString::fromUtf8(reply->readAll());
+    reply->deleteLater();
     const static QRegularExpression re(QStringLiteral(R"lit(\t<\s*input .* name="_STORED_" value="(?<stored>.*)">)lit"));
     const QRegularExpressionMatch match = re.match(str);
     if (match.hasMatch()) {
@@ -275,6 +278,7 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
 
         if (!patchUniqueId.isEmpty()) {
             const QString body = QString::fromUtf8(reply->readAll());
+            reply->deleteLater();
 
             if (!body.isEmpty()) {
                 qDebug(UMBRA_LOG) << "Game patch list:" << body;
@@ -328,6 +332,7 @@ QCoro::Task<bool> SquareEnixLogin::registerSession()
         } else {
             Q_EMIT m_launcher.loginError(i18n("Unknown error when registering the session."));
         }
+        reply->deleteLater();
     }
 
     co_return false;

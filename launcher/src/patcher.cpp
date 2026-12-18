@@ -162,6 +162,7 @@ QCoro::Task<bool> Patcher::patch(const physis_PatchList &patchList)
 
                     // TODO: how to better support this failure case?
                 }
+                patchReply->deleteLater();
             }));
         } else {
             QMutexLocker locker(&m_patchesMutex);

@@ -270,11 +270,13 @@ QCoro::Task<> LauncherCore::beginAutoConfiguration(Account *account, QString url
     if (reply->error() != QNetworkReply::NoError) {
         qWarning(UMBRA_LOG) << "Failed to fetch configuration from" << url << reply->errorString();
         Q_EMIT account->autoConfigurationResult(i18n("Configuration Error"), i18n("Failed to fetch configuration from %1:\n\n%2", url, reply->errorString()));
+        reply->deleteLater();
         co_return;
     }
 
     const QJsonDocument document = QJsonDocument::fromJson(reply->readAll());
     const QJsonObject obj = document.object();
+    reply->deleteLater();
 
     account->config()->setGamePatchServer(obj["game_patch_server"_L1].toString());
     account->config()->setBootPatchServer(obj["boot_patch_server"_L1].toString());
@@ -302,8 +304,10 @@ QCoro::Task<> LauncherCore::beginCheckIfServerIsValid(QString url)
 
     if (reply->error() != QNetworkReply::NoError) {
         Q_EMIT serverCheckResult(false, i18n("Configuration Error"), i18n("Failed to fetch configuration from %1:\n\n%2", url, reply->errorString()));
+        reply->deleteLater();
         co_return;
     }
+    reply->deleteLater();
 
     Q_EMIT serverCheckResult(true, {}, {});
     co_return;
