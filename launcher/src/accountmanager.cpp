@@ -21,7 +21,7 @@ void AccountManager::load()
     for (const auto &id : config->groupList()) {
         if (id.startsWith("account-"_L1)) {
             const QString uuid = QString(id).remove("account-"_L1);
-            qInfo(UMBRA_LOG) << "Loading account" << uuid;
+            qDebug(UMBRA_LOG) << "Loading account" << uuid;
 
             const auto account = new Account(uuid, m_core, this);
             m_accounts.append(account);
