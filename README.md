@@ -6,15 +6,23 @@ Unofficial FFXIV launcher for 1.23b clients to connect to the [Kodama](https://c
 
 ## Get It
 
-Details on where to find stable releases of Umbra can be found on its [homepage](https://xiv.zone/software/umbra/install/).
+Details on where to find stable releases of Umbra can be found on our [homepage](https://xiv.zone/software/umbra/install/).
 
 ## Building
 
-Please refer to the [building document](BUILDING.md) for instructions on how to build Umbra.
+Currently, the only documented way to build Umbra is through `flatpak-builder`:
+
+```shell
+flatpak-builder build --user --install --install-deps-from=flathub zone.xiv.umbra.yml
+```
+
+Other platforms may be supported, but you're on your own.
 
 ## Contributing & Support
 
 Submitting patches to help fix bugs or add functionality is always appreciated. Filing issues is good too, but I do this in my free time so please don't expect professional support.
+
+This project follows the [standard AI policy for all xiv.zone projects](https://xiv.zone/ai-policy): it is not allowed.
 
 ## License
 
